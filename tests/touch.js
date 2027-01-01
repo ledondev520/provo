@@ -5,6 +5,7 @@ import { openOverlay } from "../js/overlay.js";
 // The test must stop without a button, because the button can be in a dead
 // area of the screen.
 const IDLE_TIME = 8000;
+const CLOSE_AFTER_TOUCH = 400;
 
 export default {
   id: "touch",
@@ -50,10 +51,16 @@ export default {
           hint.remove();
           wait();
         }
-        if (found.size === grid.total) close();
+      };
+      const finish = (event) => {
+        if (event.pointerType !== "touch" || found.size !== grid.total) return;
+        clearTimeout(timer);
+        timer = setTimeout(close, CLOSE_AFTER_TOUCH);
       };
       el.addEventListener("pointerdown", read);
       el.addEventListener("pointermove", read);
+      el.addEventListener("pointerup", finish);
+      el.addEventListener("pointercancel", finish);
       el.addEventListener("touchmove", (event) => event.preventDefault(), { passive: false });
       el.addEventListener("contextmenu", (event) => event.preventDefault());
       el.addEventListener("keydown", (event) => event.key === "Escape" && close());
